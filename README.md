@@ -6,14 +6,16 @@
 [![Offline](https://img.shields.io/badge/Connectivity-100%25%20Offline-brightgreen)]()
 
 # 🌸 Software Architecture & API Troubleshooting Assistant – Local RAG
+
 > **Software Architecture & API Troubleshooting Assistant (Local RAG)**
 
 A fully offline (**100% Offline**), on-device (**On-Device AI**), **Retrieval-Augmented Generation (RAG)** based software architecture and API troubleshooting assistant.
 
 Built with **[Foundry Local](https://foundrylocal.ai)** and **Phi-3.5 Mini Instruct**, this project provides a dedicated Senior Architecture Mentor right on your computer—with no internet connection, no cloud API keys, and no monthly subscription fees. The system grounds its answers exclusively in your indexed local knowledge base, eliminating hallucinations and ensuring safe fallback responses when insufficient context is found.
 
-<img width="1917" height="870" alt="image" src="https://github.com/user-attachments/assets/7a8f3e2b-c2e7-4954-9726-c635a0879756" />
+> This project is based on [leestott/local-rag](https://github.com/leestott/local-rag) and was customized as a Software Architecture & API Troubleshooting Assistant.
 
+<img width="1917" height="870" alt="image" src="https://github.com/user-attachments/assets/7a8f3e2b-c2e7-4954-9726-c635a0879756" />
 
 ---
 
@@ -34,7 +36,7 @@ Built with **[Foundry Local](https://foundrylocal.ai)** and **Phi-3.5 Mini Instr
 ## 🛠️ Architecture (Architecture)
 
 ```text
-User Question 
+User Question
        ↓
 TF-IDF Cosine Similarity Search (SQLite)
        ↓
@@ -86,15 +88,15 @@ sequenceDiagram
 
 ## ⚙️ Current Settings
 
-| Parameter | Current Value | Description |
-|-----------|---------------|-------------|
-| **Default LLM** | `phi-3.5-mini-instruct` (3.8B) | Stable on-device model with strong reasoning capabilities |
+| Parameter                | Current Value                   | Description                                                   |
+| ------------------------ | ------------------------------- | ------------------------------------------------------------- |
+| **Default LLM**          | `phi-3.5-mini-instruct` (3.8B)  | Stable on-device model with strong reasoning capabilities     |
 | **Vector Search Engine** | SQLite TF-IDF Cosine Similarity | Lightweight search requiring zero external embedding overhead |
-| **Chunk Size** | ~200 tokens | Optimal context window allocation |
-| **Chunk Overlap**| 25 tokens | Prevents abrupt sentence cuts across chunk boundaries |
-| **Top K Chunks** | 3 Chunks | Maximum relevant context chunks fed to the LLM |
-| **Conversation Memory**| Last 6 Messages | Conversation history limit to prevent context bloat |
-| **Knowledge Base Size** | 10 Documents (~21 Chunks) | Architecture, API troubleshooting, and resilience guides |
+| **Chunk Size**           | ~200 tokens                     | Optimal context window allocation                             |
+| **Chunk Overlap**        | 25 tokens                       | Prevents abrupt sentence cuts across chunk boundaries         |
+| **Top K Chunks**         | 3 Chunks                        | Maximum relevant context chunks fed to the LLM                |
+| **Conversation Memory**  | Last 6 Messages                 | Conversation history limit to prevent context bloat           |
+| **Knowledge Base Size**  | 10 Documents (~21 Chunks)       | Architecture, API troubleshooting, and resilience guides      |
 
 ---
 
@@ -102,40 +104,41 @@ sequenceDiagram
 
 The pre-indexed knowledge base covers 10 core software architecture and API troubleshooting manuals:
 
-| Document | Topic Title | Scope |
-|----------|-------------|-------|
-| `01-api-error-codes-troubleshooting.md` | API Error Codes & Gateways | HTTP 4xx/5xx, 502 Bad Gateway, 504 Gateway Timeout, CORS and SSL/TLS Handshake |
-| `02-microservices-resilience-patterns.md` | Microservices Resilience Patterns | Circuit Breaker, Exponential Backoff with Jitter, Bulkhead and Fallback strategies |
-| `03-authentication-oauth2-jwt-troubleshooting.md` | Authentication & Security | OAuth2 Grant types (PKCE, Client Credentials), JWT validation, Token Refresh loops |
-| `04-database-connection-pooling-performance.md` | Database Performance | Connection pool leaks (HikariCP/pg-pool), N+1 query problem, Deadlock management |
-| `05-rate-limiting-throttling-strategies.md` | API Rate Limiting | Token Bucket, Leaky Bucket, Sliding Window and HTTP 429 Retry-After responses |
-| `06-grpc-vs-rest-vs-graphql-architecture.md` | API Paradigms | Protobuf backward compatibility, GraphQL depth limits and REST OpenAPI |
-| `07-memory-leaks-garbage-collection-debugging.md` | Memory Leak Diagnostics | Node.js / Java Heap Dump analysis, GC pause times and Event Loop lag |
-| `08-caching-redis-strategies.md` | Caching & Redis Strategies | Cache Stampede (Thundering Herd), Cache Invalidation, Write-Through and Eviction policies |
-| `09-message-queues-event-driven-architecture.md` | Message Queues & Event-Driven | Kafka/RabbitMQ Dead Letter Queue (DLQ), Idempotent Consumers and message ordering |
-| `10-system-architecture-decision-tree.md` | Architecture Decision Trees | Root cause decision trees for high latency, cascading 5xx failures and memory spikes |
+| Document                                          | Topic Title                       | Scope                                                                                     |
+| ------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------- |
+| `01-api-error-codes-troubleshooting.md`           | API Error Codes & Gateways        | HTTP 4xx/5xx, 502 Bad Gateway, 504 Gateway Timeout, CORS and SSL/TLS Handshake            |
+| `02-microservices-resilience-patterns.md`         | Microservices Resilience Patterns | Circuit Breaker, Exponential Backoff with Jitter, Bulkhead and Fallback strategies        |
+| `03-authentication-oauth2-jwt-troubleshooting.md` | Authentication & Security         | OAuth2 Grant types (PKCE, Client Credentials), JWT validation, Token Refresh loops        |
+| `04-database-connection-pooling-performance.md`   | Database Performance              | Connection pool leaks (HikariCP/pg-pool), N+1 query problem, Deadlock management          |
+| `05-rate-limiting-throttling-strategies.md`       | API Rate Limiting                 | Token Bucket, Leaky Bucket, Sliding Window and HTTP 429 Retry-After responses             |
+| `06-grpc-vs-rest-vs-graphql-architecture.md`      | API Paradigms                     | Protobuf backward compatibility, GraphQL depth limits and REST OpenAPI                    |
+| `07-memory-leaks-garbage-collection-debugging.md` | Memory Leak Diagnostics           | Node.js / Java Heap Dump analysis, GC pause times and Event Loop lag                      |
+| `08-caching-redis-strategies.md`                  | Caching & Redis Strategies        | Cache Stampede (Thundering Herd), Cache Invalidation, Write-Through and Eviction policies |
+| `09-message-queues-event-driven-architecture.md`  | Message Queues & Event-Driven     | Kafka/RabbitMQ Dead Letter Queue (DLQ), Idempotent Consumers and message ordering         |
+| `10-system-architecture-decision-tree.md`         | Architecture Decision Trees       | Root cause decision trees for high latency, cascading 5xx failures and memory spikes      |
 
 ---
 
 ## 🖥️ Screenshots
 
-|          Desktop UI     |
-|-------------------------|
-| <img width="1917" height="870" alt="image" src="https://github.com/user-attachments/assets/4fbc6920-97d2-4d67-9703-274541dd2e80" />          |
+| Desktop UI                                                                                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------- |
+| <img width="1917" height="870" alt="image" src="https://github.com/user-attachments/assets/4fbc6920-97d2-4d67-9703-274541dd2e80" /> |
 
-| Mentor Response & Code Example | Source Document Cards |
-|--------------------------------|-----------------------|
-| <img width="1919" height="817" alt="image" src="https://github.com/user-attachments/assets/b5b886bb-d274-4297-9dbd-4e9e9f4c4323" />                 | <img width="1919" height="872" alt="image" src="https://github.com/user-attachments/assets/b7a56751-c494-4b40-8ba3-805182040c74" />                          |
+| Mentor Response & Code Example                                                                                                      | Source Document Cards                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| <img width="1919" height="817" alt="image" src="https://github.com/user-attachments/assets/b5b886bb-d274-4297-9dbd-4e9e9f4c4323" /> | <img width="1919" height="872" alt="image" src="https://github.com/user-attachments/assets/b7a56751-c494-4b40-8ba3-805182040c74" /> |
 
-|             Dynamic Document Upload             |
-|-------------------------------------------------|
-| <img width="1917" height="872" alt="image" src="https://github.com/user-attachments/assets/1fd83e5a-1a37-4942-905c-af2638e47a87" />                                  |
+| Dynamic Document Upload                                                                                                             |
+| ----------------------------------------------------------------------------------------------------------------------------------- |
+| <img width="1917" height="872" alt="image" src="https://github.com/user-attachments/assets/1fd83e5a-1a37-4942-905c-af2638e47a87" /> |
 
 ---
 
 ## 🚀 Setup & Usage
 
 ### 1. Prerequisites
+
 - **Node.js** ≥ 20: [Download Node.js](https://nodejs.org/)
 - **Foundry Local**: Microsoft's on-device AI runtime
   ```powershell
@@ -143,12 +146,14 @@ The pre-indexed knowledge base covers 10 core software architecture and API trou
   ```
 
 To verify:
+
 ```powershell
 foundry --version
 foundry model list
 ```
 
 ### 2. Installation
+
 ```bash
 # Clone the repository
 git clone https://github.com/YagmurInci/local-rag-agent.git
@@ -159,6 +164,7 @@ npm install
 ```
 
 ### 3. Document Ingestion
+
 To index markdown `.md` or `.txt` files in `docs/` into the local vector store:
 
 ```bash
@@ -166,11 +172,13 @@ npm run ingest
 ```
 
 ### 4. Running the Server & Interface
+
 ```bash
 npm run dev
 # or for production
 npm start
 ```
+
 Open **http://127.0.0.1:3000** in your browser to start chatting with your mentor.
 
 ---
@@ -184,6 +192,7 @@ npm test
 ```
 
 **Test Output:**
+
 ```text
 # tests 51
 # suites 12
@@ -196,13 +205,13 @@ npm test
 
 ## 🔌 API Endpoints
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/api/chat/stream` | Real-time SSE chat completion stream |
-| `POST` | `/api/chat` | Standard non-streaming response |
-| `POST` | `/api/upload` | Upload `.md` or `.txt` document and index dynamically |
-| `GET` | `/api/docs` | Get list of indexed documents |
-| `GET` | `/api/health` | Server and model health status check |
+| Method | Endpoint           | Description                                           |
+| ------ | ------------------ | ----------------------------------------------------- |
+| `POST` | `/api/chat/stream` | Real-time SSE chat completion stream                  |
+| `POST` | `/api/chat`        | Standard non-streaming response                       |
+| `POST` | `/api/upload`      | Upload `.md` or `.txt` document and index dynamically |
+| `GET`  | `/api/docs`        | Get list of indexed documents                         |
+| `GET`  | `/api/health`      | Server and model health status check                  |
 
 ---
 
