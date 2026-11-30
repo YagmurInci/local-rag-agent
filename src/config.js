@@ -15,6 +15,7 @@ export const config = {
   chunkSize: 200,       // tokens (approx) – kept small for NPU compatibility
   chunkOverlap: 25,     // tokens overlap between chunks
   topK: 3,              // number of chunks to retrieve – limited for NPU context window
+  minScore: 0.05,       // chunks below this similarity are ignored (filters weak, accidental matches)
 
   // Server
   port: 3000,

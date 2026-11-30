@@ -12,6 +12,17 @@ import path from "path";
 import fs from "fs";
 import { termFrequency, cosineSimilarity } from "./chunker.js";
 
+// Common words that say nothing about the topic. They are removed from the
+// query so that a question like "How do I bake a cake?" does not match a
+// document just because both contain "how" or "do".
+const STOP_WORDS = new Set(
+  ("a an the is are was were be been do does did how what why when where which who whom whose " +
+   "can could should would will shall may might must me my we our you your it its this that these those " +
+   "of in on at to for from by with about as and or but not no if then than so into out up down over under " +
+   "there here all any some such own same very just also only too please tell explain give " +
+   "mi mı mu mü ne nasıl neden niçin nedir bir ve ile için de da bu şu ben sen biz siz bana sana var yok").split(" ")
+);
+
 export class VectorStore {
   constructor(dbPath) {
     // Ensure data directory exists
@@ -96,8 +107,12 @@ export class VectorStore {
   }
 
   /** Retrieve top-K most relevant chunks for a query. */
-  search(query, topK = 5) {
+  search(query, topK = 5, minScore = 0) {
     const queryTf = termFrequency(query);
+    for (const term of [...queryTf.keys()]) {
+      if (STOP_WORDS.has(term)) queryTf.delete(term);
+    }
+    if (queryTf.size === 0) return [];
     this._ensureCache();
 
     // Use inverted index to find candidate chunks that share at least one term
@@ -114,7 +129,7 @@ export class VectorStore {
     for (const idx of candidateIndices) {
       const row = this._rowCache[idx];
       const score = cosineSimilarity(queryTf, row.tf);
-      if (score > 0) {
+      if (score > 0 && score >= minScore) {
         scored.push({ ...row, score, tf_json: undefined });
       }
     }

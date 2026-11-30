@@ -114,7 +114,7 @@ export class ChatEngine {
    */
   retrieve(query) {
     const topK = this.compactMode ? Math.min(config.topK, 3) : config.topK;
-    return this.getStore().search(query, topK);
+    return this.getStore().search(query, topK, config.minScore);
   }
 
   /**
@@ -147,20 +147,41 @@ export class ChatEngine {
   }
 
   /**
+   * If the question is in Turkish, add a short Turkish instruction so the model answers in Turkish.
+   */
+  _withLanguageHint(userMessage) {
+    const text = userMessage.trim();
+    const isTurkish =
+      /[çğıöşüÇĞİÖŞÜ]/.test(text) ||
+      /(^|\s)(ne|nedir|nasıl|nasil|neden|niçin|nicin|hangi|için|icin|mı|mi|mu|mü|bana|bir|ve|ile|anlat|ver)(\?|,|\s|$)/i.test(text);
+    return isTurkish ? `${text}\n\n(Lütfen bu soruya Türkçe cevap ver.)` : text;
+  }
+
+  /** Fixed answer used when no document matches, so the model cannot invent one. */
+  _noInfoMessage(userMessage) {
+    return this._withLanguageHint(userMessage) !== userMessage.trim()
+      ? "Bu bilgi yerel bilgi tabanında bulunmuyor."
+      : "This information is not available in the local knowledge base.";
+  }
+
+  /**
    * Generate a response for a user query (non-streaming).
    */
   async query(userMessage, history = []) {
     const chunks = this.retrieve(userMessage);
+    if (chunks.length === 0) {
+      return { text: this._noInfoMessage(userMessage), sources: [] };
+    }
     const context = this._buildContext(chunks);
     const cleanHistory = this._cleanHistory(history);
 
     const systemPrompt = this.compactMode ? SYSTEM_PROMPT_COMPACT : SYSTEM_PROMPT;
-    const fullSystemContent = `${systemPrompt}\n\nRetrieved context from local knowledge base:\n\n${context}`;
+    const fullSystemContent = `${systemPrompt}\n\nRetrieved context from local knowledge base:\n\n${context}\n\nIMPORTANT: Use ONLY the context above and only cite documents listed in it. Reply in the same language as the user message.`;
 
     const messages = [
       { role: "system", content: fullSystemContent },
       ...cleanHistory,
-      { role: "user", content: userMessage.trim() },
+      { role: "user", content: this._withLanguageHint(userMessage) },
     ];
 
     if (!this.chatClient) {
@@ -193,12 +214,12 @@ export class ChatEngine {
     const cleanHistory = this._cleanHistory(history);
 
     const systemPrompt = this.compactMode ? SYSTEM_PROMPT_COMPACT : SYSTEM_PROMPT;
-    const fullSystemContent = `${systemPrompt}\n\nRetrieved context from local knowledge base:\n\n${context}`;
+    const fullSystemContent = `${systemPrompt}\n\nRetrieved context from local knowledge base:\n\n${context}\n\nIMPORTANT: Use ONLY the context above and only cite documents listed in it. Reply in the same language as the user message.`;
 
     const messages = [
       { role: "system", content: fullSystemContent },
       ...cleanHistory,
-      { role: "user", content: userMessage.trim() },
+      { role: "user", content: this._withLanguageHint(userMessage) },
     ];
 
     // 1. Yield sources metadata first
@@ -211,6 +232,12 @@ export class ChatEngine {
         score: Math.round(c.score * 100) / 100,
       })),
     };
+
+    // No matching document: answer with a fixed message instead of asking the model.
+    if (chunks.length === 0) {
+      yield { type: "text", data: this._noInfoMessage(userMessage) };
+      return;
+    }
 
     if (!this.chatClient) {
       yield { type: "error", data: "Chat client is not initialized." };
